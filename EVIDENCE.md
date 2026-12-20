@@ -7,7 +7,7 @@
 
 | # | Quote post | Target answered | Play code |
 |---|------------|-----------------|-----------|
-| 1 | pending | pending | makefun-bow-elevator-oboe |
-| 2 | pending | pending | makefun-carousel-daybreak-olive |
-| 3 | pending | pending | makefun-alley-strudel-lunar |
-| 4 | pending | pending | makefun-buckle-ribbon-terrier |
+| 1 | https://x.com/Albertardira_/status/2134607654660219366 | quoted make.fun pool post | makefun-bow-elevator-oboe |
+| 2 | https://x.com/Albertardira_/status/2134607860550246495 | quoted make.fun pool post | makefun-carousel-daybreak-olive |
+| 3 | https://x.com/Albertardira_/status/2134608070328377787 | quoted make.fun pool post | makefun-alley-strudel-lunar |
+| 4 | https://x.com/Albertardira_/status/2134608251115520086 | quoted make.fun pool post | makefun-buckle-ribbon-terrier |

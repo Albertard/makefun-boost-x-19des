@@ -1,44 +1,61 @@
-// Boost X daily 20261219-2000 entry program.
-// Reads POSTS.json, checks it names 1-4 distinct X status URLs from a
-// single account, and emits a deterministic receipt (no network, no clock).
-// Node 22, standard library only; the posts themselves are the entry.
+// Entry validator for the 19 December Boost X round.
+// It reads the four public quote addresses, rejects duplicates or mixed
+// accounts, and prints a stable receipt for the submission snapshot.
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 
-const botDir = process.env.MAKEFUN_BOT_DIR ?? ".";
-const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "out";
+type EntryFile = { posts?: unknown };
 
-const parsed = JSON.parse(readFileSync(join(botDir, "POSTS.json"), "utf8")) as {
-  posts?: unknown;
-};
-if (!Array.isArray(parsed.posts)) throw new Error("POSTS.json needs a posts array");
-const posts = parsed.posts;
-if (posts.length < 1 || posts.length > 4) {
-  throw new Error(`expected 1 to 4 posts, got ${posts.length}`);
+const sourceDir = process.env.MAKEFUN_BOT_DIR ?? ".";
+const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? "out";
+const raw = readFileSync(join(sourceDir, "POSTS.json"), "utf8");
+const parsed = JSON.parse(raw) as EntryFile;
+
+if (!Array.isArray(parsed.posts)) {
+  throw new Error("POSTS.json must contain a posts array");
 }
 
-const seen = new Set<string>();
-const accounts = new Set<string>();
-for (const entry of posts) {
-  if (typeof entry !== "string") throw new Error("each post must be a URL string");
-  const m = entry.match(/^https:\/\/(?:x\.com|twitter\.com)\/([A-Za-z0-9_]+)\/status\/(\d+)$/);
-  if (!m) throw new Error(`not an X status URL: ${entry}`);
-  if (seen.has(m[2])) throw new Error(`duplicate post id ${m[2]}`);
-  seen.add(m[2]);
-  accounts.add(m[1].toLowerCase());
-}
-if (accounts.size !== 1) throw new Error("all posts must share one X account");
+const addresses: string[] = [];
+const identifiers = new Set<string>();
+const handles = new Set<string>();
+const pattern = /^https:\/\/(?:x\.com|twitter\.com)\/([A-Za-z0-9_]+)\/status\/(\d+)$/;
 
-mkdirSync(outDir, { recursive: true });
-writeFileSync(join(outDir, "POSTS.json"), JSON.stringify({ posts }, null, 2) + "\n");
-const ids = [...seen].sort();
-const receipt = [
+for (const value of parsed.posts) {
+  if (typeof value !== "string") {
+    throw new Error("every post address must be text");
+  }
+  const match = value.match(pattern);
+  if (!match) {
+    throw new Error(`invalid X status address: ${value}`);
+  }
+  if (identifiers.has(match[2])) {
+    throw new Error(`duplicate status identifier: ${match[2]}`);
+  }
+  identifiers.add(match[2]);
+  handles.add(match[1].toLowerCase());
+  addresses.push(value);
+}
+
+if (addresses.length < 1 || addresses.length > 4) {
+  throw new Error(`expected between one and four posts, received ${addresses.length}`);
+}
+if (handles.size !== 1) {
+  throw new Error("all quote posts must come from one account");
+}
+
+mkdirSync(outputDir, { recursive: true });
+writeFileSync(
+  join(outputDir, "POSTS.json"),
+  JSON.stringify({ posts: addresses }, null, 2) + "\n",
+);
+
+const lines = [
   "boost-x-daily-20261219-2000",
-  `account @${[...accounts][0]}`,
-  `posts ${posts.length} distinct ${seen.size}`,
-  `ids ${ids.join(",")}`,
-  ...posts.map((p, i) => `${i + 1}. ${p as string}`),
+  `account @${[...handles][0]}`,
+  `validated ${addresses.length} distinct quote posts`,
+  ...addresses.map((address, index) => `${index + 1}. ${address}`),
   "",
-].join("\n");
-writeFileSync(join(outDir, "receipt.txt"), receipt);
+];
+const receipt = lines.join("\n");
+writeFileSync(join(outputDir, "receipt.txt"), receipt);
 console.log(receipt);

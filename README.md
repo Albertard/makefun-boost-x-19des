@@ -12,7 +12,12 @@ every make.fun post answered.
 
 ## Posts
 
-Listed in `POSTS.json` (four quote posts, filled in once posted).
+Four quote posts:
+
+- https://x.com/Albertardira_/status/2134607654660219366
+- https://x.com/Albertardira_/status/2134607860550246495
+- https://x.com/Albertardira_/status/2134608070328377787
+- https://x.com/Albertardira_/status/2134608251115520086
 
 ## Program
 
